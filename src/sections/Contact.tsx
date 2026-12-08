@@ -8,6 +8,8 @@ import { Button } from '@/components/ui/Button'
 import { FadeIn, RevealLines } from '@/components/ui/Reveal'
 import { SectionMarker } from '@/components/ui/SectionHeading'
 import { site } from '@/data/site'
+import { useSite } from '@/i18n/content'
+import { useT } from '@/i18n/useLocale'
 import { useMagnetic } from '@/hooks/useMagnetic'
 import { cn } from '@/lib/utils'
 
@@ -18,6 +20,8 @@ import { cn } from '@/lib/utils'
  * (`.contact-light`), sem JS.
  */
 export function Contact() {
+  const t = useT()
+  const { status } = useSite()
   const magneticRef = useMagnetic<HTMLSpanElement>()
 
   return (
@@ -35,12 +39,12 @@ export function Contact() {
       </div>
 
       <div className="shell">
-        <SectionMarker index="06" label="Contato" />
+        <SectionMarker index="06" label={t.contact.marker} />
 
         <RevealLines
           as="h2"
           id="contato-title"
-          lines={['Uma boa ideia merece', <>uma execução <span className="text-brand-light">à altura.</span></>]}
+          lines={[t.contact.titleLine0, <>{t.contact.titleLine1Before}<span className="text-brand-light">{t.contact.titleLine1Accent}</span></>]}
           className="display mt-12 text-[clamp(2.75rem,7vw,6.5rem)] text-text sm:mt-16"
           lineClassName={(i) => (i === 1 ? 'lg:pl-[8.333%]' : undefined)}
         />
@@ -48,17 +52,16 @@ export function Contact() {
         <div className="grid-editorial mt-14 gap-y-14 sm:mt-20">
           <div className="col-span-4 md:col-span-8 lg:col-span-6">
             <FadeIn>
-              <AvailabilityBadge label={site.status} />
+              <AvailabilityBadge label={status} />
               <p className="mt-6 max-w-lg text-base leading-relaxed text-text-secondary sm:text-lg">
-                Vaga, estágio, freelance ou uma conversa sobre produto e engenharia. O email é o caminho mais curto — e
-                eu respondo.
+                {t.contact.body}
               </p>
             </FadeIn>
 
             <FadeIn delay={0.1} className="mt-10 flex flex-wrap items-center gap-3 sm:gap-4">
               <span ref={magneticRef} className="inline-block" data-cta>
                 <Button href={`mailto:${site.email}`} size="lg" icon={<ArrowUpRight size={17} strokeWidth={1.75} />}>
-                  Enviar email
+                  {t.contact.sendEmail}
                 </Button>
               </span>
               <CopyEmail email={site.email} />
@@ -66,7 +69,7 @@ export function Contact() {
 
             <FadeIn delay={0.16}>
               <dl className="mt-12 grid max-w-lg grid-cols-1 border-t border-border sm:grid-cols-[7rem_minmax(0,1fr)]">
-                <ContactRow term="Email">
+                <ContactRow term={t.contact.email}>
                   <a href={`mailto:${site.email}`} className="link-draw break-all text-text">
                     {site.email}
                   </a>
@@ -88,7 +91,7 @@ export function Contact() {
           <div className="col-span-4 md:col-span-6 md:col-start-2 lg:col-span-6 lg:col-start-7 lg:-mt-6">
             <AssembledStack />
             <FadeIn delay={0.3} as="p" className="-mt-2 text-center font-mono text-xs text-text-secondary">
-              01 + 02 + 03 <span aria-hidden="true">→</span> produto inteiro
+              01 + 02 + 03 <span aria-hidden="true">→</span> {t.contact.caption}
             </FadeIn>
           </div>
         </div>
@@ -107,6 +110,7 @@ function ContactRow({ term, children }: { term: string; children: React.ReactNod
 }
 
 function CopyEmail({ email }: { email: string }) {
+  const t = useT()
   const [state, setState] = useState<'idle' | 'copied' | 'error'>('idle')
 
   useEffect(() => {
@@ -142,7 +146,7 @@ function CopyEmail({ email }: { email: string }) {
         <Copy size={15} aria-hidden="true" />
       )}
       <span aria-live="polite">
-        {state === 'copied' ? 'Email copiado' : state === 'error' ? 'Não foi possível copiar' : 'Copiar email'}
+        {state === 'copied' ? t.contact.copied : state === 'error' ? t.contact.copyError : t.contact.copyEmail}
       </span>
     </button>
   )

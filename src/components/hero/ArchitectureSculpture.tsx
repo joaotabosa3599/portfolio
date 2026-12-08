@@ -1,6 +1,7 @@
 import { motion } from 'framer-motion'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { LAYERS, type Layer } from '@/components/hero/layers'
+import { useT } from '@/i18n/useLocale'
 import { EASE, HERO_SEQUENCE, hasFinePointer } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -354,6 +355,7 @@ function Table({ name, columns, x, y, highlight }: { name: string; columns: stri
 }
 
 function DataContent() {
+  const t = useT()
   return (
     <>
       <svg className="absolute inset-0 h-full w-full" viewBox="0 0 288 192" fill="none">
@@ -365,8 +367,8 @@ function DataContent() {
       <Table name="results" columns={['assessment_id', 'd · i · s · c', 'fit']} x={14} y={104} highlight />
       <div className="absolute bottom-3.5 right-3.5 w-[96px] font-mono text-[7px] leading-[1.6]">
         <p className="text-text-secondary/80">grants</p>
-        <p className="text-brand-light">nenhum</p>
-        <p className="text-text-secondary/80">só por rpc</p>
+        <p className="text-brand-light">{t.sculpture.none}</p>
+        <p className="text-text-secondary/80">{t.sculpture.onlyRpc}</p>
       </div>
     </>
   )
@@ -412,11 +414,12 @@ const DISC = [
 ]
 
 function ExperienceContent() {
+  const t = useT()
   return (
     <div className="flex h-full flex-col px-4 pb-3.5 pt-3">
-      <p className="font-mono text-[7px] text-text-secondary/80">resultado · perfil comportamental</p>
+      <p className="font-mono text-[7px] text-text-secondary/80">{t.sculpture.result}</p>
       <p className="mt-1.5 font-display text-[15px] font-medium leading-tight tracking-[-0.02em] text-text">
-        Seu perfil é <span className="text-brand-light">Dominância</span>
+        {t.sculpture.profileIs}<span className="text-brand-light">{t.sculpture.dominance}</span>
       </p>
       <ul className="mt-3 space-y-[6px]">
         {DISC.map((bar) => (
@@ -433,8 +436,8 @@ function ExperienceContent() {
         ))}
       </ul>
       <div className="mt-auto flex items-center justify-between">
-        <span className="rounded-full bg-brand-solid px-2.5 py-1 text-[7.5px] font-medium text-on-brand">Ver leitura completa</span>
-        <span className="font-mono text-[6.5px] text-text-secondary/80">sem login · token</span>
+        <span className="rounded-full bg-brand-solid px-2.5 py-1 text-[7.5px] font-medium text-on-brand">{t.sculpture.viewReading}</span>
+        <span className="font-mono text-[6.5px] text-text-secondary/80">{t.sculpture.noLogin}</span>
       </div>
     </div>
   )

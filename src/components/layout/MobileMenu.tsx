@@ -2,8 +2,11 @@ import { AnimatePresence, motion, type Variants } from 'framer-motion'
 import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useRef, type RefObject } from 'react'
 import { Link } from 'react-router-dom'
+import { LanguageSwitch } from '@/components/layout/LanguageSwitch'
 import { AvailabilityBadge } from '@/components/ui/AvailabilityBadge'
 import { site } from '@/data/site'
+import { useSite } from '@/i18n/content'
+import { useLocalePath, useT } from '@/i18n/useLocale'
 import { DUR, EASE } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -11,6 +14,7 @@ interface MobileMenuProps {
   open: boolean
   onClose: () => void
   resolveHref: (href: string) => string
+  nav: { label: string; href: string; index: string }[]
   activeId: string
   /** Botão que abriu o menu: faz parte do ciclo de foco e recebe o foco ao fechar. */
   returnFocusRef: RefObject<HTMLButtonElement | null>
@@ -33,7 +37,10 @@ const FOCUSABLE = 'a[href], button:not([disabled])'
  * tipografia display revelados por máscara, um a um. Esc fecha, o foco fica
  * preso entre o botão do header e os links, e o scroll da página trava.
  */
-export function MobileMenu({ open, onClose, resolveHref, activeId, returnFocusRef }: MobileMenuProps) {
+export function MobileMenu({ open, onClose, resolveHref, nav, activeId, returnFocusRef }: MobileMenuProps) {
+  const t = useT()
+  const localePath = useLocalePath()
+  const { status } = useSite()
   const panelRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -83,7 +90,7 @@ export function MobileMenu({ open, onClose, resolveHref, activeId, returnFocusRe
           id="mobile-menu"
           role="dialog"
           aria-modal="true"
-          aria-label="Menu de navegação"
+          aria-label={t.mobileMenu.label}
           variants={panel}
           initial="closed"
           animate="open"
@@ -91,9 +98,9 @@ export function MobileMenu({ open, onClose, resolveHref, activeId, returnFocusRe
           transition={{ duration: DUR.component, ease: EASE.premium }}
           className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-bg pt-15 md:hidden"
         >
-          <nav aria-label="Navegação principal" className="shell flex-1 pt-8">
+          <nav aria-label={t.navbar.main} className="shell flex-1 pt-8">
             <ul>
-              {site.nav.map((item, index) => {
+              {nav.map((item, index) => {
                 const active = activeId === item.href.slice(1)
                 return (
                   <li key={item.href} className="border-b border-border">
@@ -130,17 +137,18 @@ export function MobileMenu({ open, onClose, resolveHref, activeId, returnFocusRe
             className="shell space-y-6 pb-[max(2rem,env(safe-area-inset-bottom))] pt-10"
           >
             <Link
-              to="/perfil"
+              to={localePath('/perfil')}
               onClick={onClose}
               className="flex items-center justify-between border-b border-border pb-6 text-lg text-text"
             >
-              Currículo e perfil
+              {t.mobileMenu.resumeAndProfile}
               <ArrowUpRight size={18} aria-hidden="true" className="text-text-secondary" />
             </Link>
-            <AvailabilityBadge label={site.status} />
+            <AvailabilityBadge label={status} />
             <a href={`mailto:${site.email}`} className="block break-all text-lg text-text">
               {site.email}
             </a>
+            <LanguageSwitch className="text-sm" onNavigate={onClose} />
             <div className="flex gap-6 text-sm text-text-secondary">
               <a href={site.social.linkedin} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1">
                 LinkedIn <ArrowUpRight size={14} aria-hidden="true" />

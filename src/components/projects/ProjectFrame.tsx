@@ -2,6 +2,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { useRef } from 'react'
 import { Picture } from '@/components/ui/Picture'
 import { useSpotlight } from '@/hooks/useSpotlight'
+import { useT } from '@/i18n/useLocale'
 import { projectDomain, projectStatus } from '@/lib/project'
 import { cn, imageBase } from '@/lib/utils'
 import type { Project } from '@/types/project'
@@ -30,12 +31,13 @@ export function ProjectFrame({
   priority = false,
   parallax = false,
 }: ProjectFrameProps) {
+  const t = useT()
   const spotRef = useSpotlight<HTMLDivElement>()
   const viewportRef = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: viewportRef, offset: ['start end', 'end start'] })
   const y = useTransform(scrollYProgress, [0, 1], ['-4%', '4%'])
-  const status = projectStatus(project)
+  const status = projectStatus(project, t)
 
   return (
     <div ref={spotRef} className={cn('spotlight overflow-hidden rounded-xl border border-border bg-surface', className)}>
@@ -46,7 +48,7 @@ export function ProjectFrame({
             <span className="size-2 rounded-full bg-border-strong" />
             <span className="size-2 rounded-full bg-border-strong" />
           </span>
-          <span className="truncate">{projectDomain(project)}</span>
+          <span className="truncate">{projectDomain(project, t)}</span>
         </span>
         <span className="flex shrink-0 items-center gap-1.5">
           <span aria-hidden="true" className={cn('size-1.5 rounded-full', status.live ? 'bg-success' : 'bg-text-muted')} />
@@ -60,7 +62,7 @@ export function ProjectFrame({
             {project.image ? (
               <Picture
                 base={imageBase(project.image)}
-                alt={`Captura de tela do projeto ${project.title}`}
+                alt={t.project.screenshotAlt(project.title)}
                 sizes={sizes}
                 width={1600}
                 height={1000}

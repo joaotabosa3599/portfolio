@@ -1,39 +1,30 @@
 import { motion } from 'framer-motion'
 import { ArrowLeft, ArrowRight, ArrowUpRight, FileDown } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AvailabilityBadge } from '@/components/ui/AvailabilityBadge'
 import { GithubIcon, LinkedinIcon } from '@/components/ui/BrandIcons'
 import { Button } from '@/components/ui/Button'
 import { Picture } from '@/components/ui/Picture'
 import { FadeIn, RevealLines } from '@/components/ui/Reveal'
-import { experience, type ExperienceEntry } from '@/data/experience'
-import { profile } from '@/data/profile'
-import { projects } from '@/data/projects'
-import { site } from '@/data/site'
-import { capabilities, stackSupport } from '@/data/skills'
+import type { ExperienceEntry } from '@/data/experience'
 import { useActiveSection } from '@/hooks/useActiveSection'
+import { useCapabilities, useExperience, useProfile, useProjects, useSite, useStackSupport } from '@/i18n/content'
+import { useLocalePath, usePageMeta, useT } from '@/i18n/useLocale'
 import { DUR, EASE } from '@/lib/motion'
 import { findProject, pad, projectMeta } from '@/lib/project'
 import { cn } from '@/lib/utils'
+import type { UiText } from '@/i18n/ui'
 
+/** Os ids das âncoras são os mesmos nas duas línguas; o rótulo vem do dicionário. */
 const sections = [
-  { id: 'resumo', label: 'Resumo' },
-  { id: 'experiencia', label: 'Experiência' },
-  { id: 'formacao', label: 'Formação' },
-  { id: 'competencias', label: 'Competências' },
-  { id: 'projetos', label: 'Outros projetos' },
+  { id: 'resumo', key: 'summary' },
+  { id: 'experiencia', key: 'experience' },
+  { id: 'formacao', key: 'education' },
+  { id: 'competencias', key: 'skills' },
+  { id: 'projetos', key: 'projects' },
 ] as const
 const sectionIds = sections.map((section) => section.id)
-
-const work = experience.filter((entry) => !entry.education)
-const education = experience.filter((entry) => entry.education)
-/** Projetos que a seção de experiência ainda não citou: nada aparece duas vezes. */
-const cited = new Set(work.flatMap((entry) => entry.work?.map((item) => item.slug) ?? []))
-const otherProjects = projects.filter((project) => project.caseStudy && !cited.has(project.slug))
-
-/** Por extenso no currículo: a sigla sozinha não diz nada fora do Ceará. */
-const institutions: Record<string, string> = { UFC: 'Universidade Federal do Ceará' }
 
 const enter = (delay: number) => ({
   initial: { opacity: 0, y: 16 },
@@ -50,45 +41,48 @@ const enter = (delay: number) => ({
  */
 export function ProfilePage() {
   const active = useActiveSection(sectionIds)
+  const t = useT()
+  const localePath = useLocalePath()
+  const site = useSite()
+  const profile = useProfile()
+  const experience = useExperience()
+  const capabilities = useCapabilities()
+  const stackSupport = useStackSupport()
+  const projects = useProjects()
+  usePageMeta(t.meta.profileTitle(site.name), t.meta.profileDescription(site.name, site.role))
 
-  useEffect(() => {
-    const previousTitle = document.title
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
-    const previousDescription = meta?.content
-    document.title = `Perfil e currículo · ${site.name}`
-    if (meta) meta.content = `${site.name}, ${site.role}. Experiência, formação, competências e projetos.`
-    return () => {
-      document.title = previousTitle
-      if (meta && previousDescription) meta.content = previousDescription
-    }
-  }, [])
+  const work = experience.filter((entry) => !entry.education)
+  const education = experience.filter((entry) => entry.education)
+  /** Projetos que a seção de experiência ainda não citou: nada aparece duas vezes. */
+  const cited = new Set(work.flatMap((entry) => entry.work?.map((item) => item.slug) ?? []))
+  const otherProjects = projects.filter((project) => project.caseStudy && !cited.has(project.slug))
 
   return (
     <article className="profile-doc pb-24 pt-28 sm:pt-36 print:p-0">
       <div className="shell print:max-w-none print:px-0">
         <motion.nav
           {...enter(0)}
-          aria-label="Trilha"
+          aria-label={t.profile.breadcrumb}
           className="flex items-center gap-3 font-mono text-xs text-text-secondary print:hidden"
         >
-          <Link to="/" className="group inline-flex items-center gap-2 transition-colors hover:text-text">
+          <Link to={localePath('/')} className="group inline-flex items-center gap-2 transition-colors hover:text-text">
             <ArrowLeft size={14} aria-hidden="true" className="transition-transform duration-[var(--dur-hover)] group-hover:-translate-x-0.5" />
-            <span className="link-draw">Início</span>
+            <span className="link-draw">{t.profile.home}</span>
           </Link>
           <span aria-hidden="true">/</span>
           <span className="text-text" aria-current="page">
-            Perfil
+            {t.profile.profile}
           </span>
         </motion.nav>
 
         <header className="grid-editorial mt-10 gap-y-12 sm:mt-14 print:mt-0 print:flex print:items-start print:justify-between print:gap-10">
           <div className="col-span-4 md:col-span-5 lg:col-span-7 print:flex-1">
             <motion.p {...enter(0.05)} className="font-mono text-xs text-text-secondary">
-              <span className="text-brand-light">Perfil</span>
+              <span className="text-brand-light">{t.profile.profile}</span>
               <span aria-hidden="true" className="mx-2">
                 ·
               </span>
-              Currículo
+              {t.profile.kickerResume}
             </motion.p>
 
             <RevealLines
@@ -113,12 +107,12 @@ export function ProfilePage() {
               {...enter(0.45)}
               className="mt-10 grid max-w-xl grid-cols-1 border-t border-border sm:grid-cols-2 sm:gap-x-8 print:mt-5 print:max-w-none print:grid-cols-2"
             >
-              <ContactItem term="Email">
+              <ContactItem term={t.footer.email}>
                 <a href={`mailto:${site.email}`} className="link-draw break-all">
                   {site.email}
                 </a>
               </ContactItem>
-              <ContactItem term="Base">{site.location}</ContactItem>
+              <ContactItem term={t.profile.base}>{site.location}</ContactItem>
               <ContactItem term="LinkedIn">
                 <ExternalLink href={site.social.linkedin} icon={<LinkedinIcon size={13} />}>
                   linkedin.com/in/joaotabosa
@@ -137,10 +131,10 @@ export function ProfilePage() {
                 download="Joao-Tabosa-CV-EN.pdf"
                 leadingIcon={<FileDown size={16} strokeWidth={1.75} />}
               >
-                Baixar currículo (PDF, inglês)
+                {t.profile.download}
               </Button>
               <Button href={`mailto:${site.email}`} variant="secondary" icon={<ArrowUpRight size={16} />}>
-                Enviar email
+                {t.profile.sendEmail}
               </Button>
             </motion.div>
           </div>
@@ -152,8 +146,8 @@ export function ProfilePage() {
 
         <div className="grid-editorial mt-20 gap-y-14 sm:mt-28 print:mt-8 print:block">
           <aside className="col-span-4 hidden md:col-span-8 lg:col-span-3 lg:block print:hidden">
-            <nav aria-label="Seções do perfil" className="lg:sticky lg:top-28">
-              <p className="label text-text-secondary">Neste perfil</p>
+            <nav aria-label={t.profile.sectionsNav} className="lg:sticky lg:top-28">
+              <p className="label text-text-secondary">{t.profile.onThisPage}</p>
               <ol className="mt-4 border-l border-border">
                 {sections.map((section, i) => (
                   <li key={section.id}>
@@ -168,7 +162,7 @@ export function ProfilePage() {
                       <span aria-hidden="true" className="font-mono text-[0.6875rem] leading-5">
                         {pad(i + 1)}
                       </span>
-                      {section.label}
+                      {t.profile.sections[section.key]}
                     </Link>
                   </li>
                 ))}
@@ -177,7 +171,7 @@ export function ProfilePage() {
           </aside>
 
           <div className="col-span-4 md:col-span-8 lg:col-span-8 lg:col-start-5">
-            <Section index={0}>
+            <Section index={0} t={t}>
               <p className="max-w-[42rem] text-subtitle text-text print:text-[11.5pt] print:leading-snug">{profile.summary[0]}</p>
               <div className="mt-6 max-w-[42rem] space-y-4 text-base leading-relaxed text-text-secondary sm:text-[1.0625rem] print:mt-3 print:space-y-2 print:text-[10pt]">
                 {profile.summary.slice(1).map((paragraph) => (
@@ -196,7 +190,7 @@ export function ProfilePage() {
               </ul>
             </Section>
 
-            <Section index={1}>
+            <Section index={1} t={t}>
               <ol className="border-t border-border">
                 {work.map((entry) => (
                   <Entry key={entry.id} entry={entry} />
@@ -204,7 +198,7 @@ export function ProfilePage() {
               </ol>
             </Section>
 
-            <Section index={2}>
+            <Section index={2} t={t}>
               <ol className="border-t border-border">
                 {education.map((entry) => (
                   <Entry key={entry.id} entry={entry} />
@@ -212,7 +206,7 @@ export function ProfilePage() {
               </ol>
             </Section>
 
-            <Section index={3}>
+            <Section index={3} t={t}>
               <dl className="border-t border-border">
                 {capabilities.map((capability) => (
                   <SkillRow key={capability.id} index={capability.index} title={capability.title} detail={capability.layer} tech={capability.tech} />
@@ -223,24 +217,24 @@ export function ProfilePage() {
               </dl>
             </Section>
 
-            <Section index={4} last>
+            <Section index={4} last t={t}>
               <ul className="border-t border-border">
                 {otherProjects.map((project) => (
                   <li key={project.slug} className="cv-entry border-b border-border">
                     <Link
-                      to={`/projetos/${project.slug}`}
+                      to={localePath(`/projetos/${project.slug}`)}
                       className="group -mx-3 grid gap-x-8 gap-y-2 rounded-lg px-3 py-5 transition-colors duration-[var(--dur-hover)] hover:bg-surface/50 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_auto] print:mx-0 print:px-0 print:py-2.5"
                     >
                       <div>
                         <p className="title text-xl text-text transition-colors group-hover:text-brand-light print:text-[11pt]">
                           {project.title}
                         </p>
-                        <p className="mt-1 font-mono text-xs text-text-secondary print:text-[8pt]">{projectMeta(project)}</p>
+                        <p className="mt-1 font-mono text-xs text-text-secondary print:text-[8pt]">{projectMeta(project, t)}</p>
                       </div>
                       <div>
                         <p className="text-sm leading-relaxed text-text-secondary print:text-[9pt]">{project.tagline}</p>
                         <p className="mt-2 font-mono text-xs text-text-secondary print:mt-1 print:text-[8pt]">
-                          <span className="sr-only">Stack: </span>
+                          <span className="sr-only">{t.project.stackSr}</span>
                           {project.tech.join(' · ')}
                         </p>
                       </div>
@@ -269,6 +263,8 @@ export function ProfilePage() {
  * uma escala levemente maior.
  */
 function Portrait() {
+  const profile = useProfile()
+  const site = useSite()
   return (
     <figure className="relative">
       <div className="relative">
@@ -328,8 +324,9 @@ function Portrait() {
   )
 }
 
-function Section({ index, last = false, children }: { index: number; last?: boolean; children: ReactNode }) {
-  const { id, label } = sections[index]
+function Section({ index, last = false, t, children }: { index: number; last?: boolean; t: UiText; children: ReactNode }) {
+  const { id, key } = sections[index]
+  const label = t.profile.sections[key]
   return (
     <section
       id={id}
@@ -354,8 +351,13 @@ function Section({ index, last = false, children }: { index: number; last?: bool
 
 /** Uma linha do currículo: período à esquerda, o que foi feito à direita. */
 function Entry({ entry }: { entry: ExperienceEntry }) {
+  const t = useT()
+  const localePath = useLocalePath()
+  const projects = useProjects()
   const current = entry.status === 'current'
-  const org = institutions[entry.org] ? `${institutions[entry.org]} (${entry.org})` : entry.org
+  /** Por extenso no currículo: a sigla sozinha não diz nada fora do Ceará. */
+  const institution = t.profile.institutions[entry.org]
+  const org = institution ? `${institution} (${entry.org})` : entry.org
   // Projeto próprio: o nome do projeto é o título e o título linka o estudo de
   // caso, em vez de repetir o projeto como item da lista.
   const title = entry.personal ? entry.role : org
@@ -370,14 +372,14 @@ function Entry({ entry }: { entry: ExperienceEntry }) {
           <p className="font-mono text-xs uppercase tracking-[0.08em] text-text-secondary print:text-[8pt]">{entry.period}</p>
           <p className="flex items-center gap-2 font-mono text-xs text-text-secondary sm:mt-2 print:hidden">
             <span aria-hidden="true" className={cn('size-1.5 rounded-full', current ? 'bg-success' : 'border border-text-secondary')} />
-            {current ? 'Atual' : 'Concluído'}
+            {current ? t.profile.current : t.profile.completed}
           </p>
         </div>
 
         <div>
           <h3 className="title text-[clamp(1.375rem,2vw,1.75rem)] text-text print:text-[12pt]">
             {titleProject?.slug ? (
-              <Link to={`/projetos/${titleProject.slug}`} className="link-draw transition-colors hover:text-brand-light">
+              <Link to={localePath(`/projetos/${titleProject.slug}`)} className="link-draw transition-colors hover:text-brand-light">
                 {title}
               </Link>
             ) : (
@@ -392,19 +394,19 @@ function Entry({ entry }: { entry: ExperienceEntry }) {
           {items && items.length > 0 && (
             <ul className="mt-6 space-y-3 print:mt-2 print:space-y-1">
               {items.map((item) => {
-                const project = item.slug ? findProject(item.slug) : undefined
+                const project = item.slug ? findProject(item.slug, projects) : undefined
                 return (
                   <li key={item.label} className="grid grid-cols-[0.75rem_minmax(0,1fr)] gap-2 text-sm leading-relaxed print:text-[9pt] print:leading-snug">
                     <span aria-hidden="true" className="mt-[0.6rem] block size-1 rotate-45 bg-brand-muted" />
                     <p className="text-text-secondary">
                       {project ? (
-                        <Link to={`/projetos/${project.slug}`} className="link-draw font-medium text-text transition-colors hover:text-brand-light">
+                        <Link to={localePath(`/projetos/${project.slug}`)} className="link-draw font-medium text-text transition-colors hover:text-brand-light">
                           {item.label}
                         </Link>
                       ) : (
                         <span className="font-medium text-text">{item.label}</span>
                       )}
-                      {project && <> — {project.tagline}</>}
+                      {project && <>{t.profile.taglineSep}{project.tagline}</>}
                     </p>
                   </li>
                 )
@@ -414,7 +416,7 @@ function Entry({ entry }: { entry: ExperienceEntry }) {
 
           {entry.stack && (
             <p className="mt-5 font-mono text-xs leading-relaxed text-text-secondary print:mt-2 print:text-[8pt]">
-              <span className="sr-only">Stack: </span>
+              <span className="sr-only">{t.project.stackSr}</span>
               {entry.stack.join(' · ')}
             </p>
           )}
@@ -464,13 +466,16 @@ function ExternalLink({ href, icon, children }: { href: string; icon: ReactNode;
 
 /** Fecho de tela (não sai na impressão): o próximo passo, nos dois sentidos. */
 function Closing() {
+  const t = useT()
+  const localePath = useLocalePath()
+  const site = useSite()
   return (
     <FadeIn className="mt-8 grid gap-10 border-t border-border pt-10 sm:mt-12 md:grid-cols-2 print:hidden">
-      <Link to="/#projetos" className="group block">
-        <p className="label text-text-secondary">Continuar</p>
+      <Link to={localePath('/#projetos')} className="group block">
+        <p className="label text-text-secondary">{t.profile.closingContinue}</p>
         <p className="mt-4 flex items-center gap-5">
           <span className="display text-[clamp(2.25rem,4.6vw,4rem)] text-text transition-colors duration-[var(--dur-micro)] group-hover:text-brand-light">
-            Ver os projetos
+            {t.profile.closingProjects}
           </span>
           <ArrowRight
             size={32}
@@ -479,17 +484,17 @@ function Closing() {
             className="shrink-0 text-text-secondary transition-[translate,color] duration-[var(--dur-micro)] ease-premium group-hover:translate-x-2 group-hover:text-text"
           />
         </p>
-        <p className="mt-3 max-w-sm text-sm text-text-secondary">Cada um com estudo de caso: problema, arquitetura e decisões.</p>
+        <p className="mt-3 max-w-sm text-sm text-text-secondary">{t.profile.closingProjectsNote}</p>
       </Link>
       <div className="md:justify-self-end md:text-right">
-        <p className="label text-text-secondary">Contato</p>
+        <p className="label text-text-secondary">{t.profile.closingContact}</p>
         <a
           href={`mailto:${site.email}`}
           className="link-draw mt-4 inline-block break-all text-[clamp(1.125rem,1.6vw,1.375rem)] text-text transition-colors hover:text-brand-light"
         >
           {site.email}
         </a>
-        <p className="mt-3 text-sm text-text-secondary">O email é o caminho mais curto.</p>
+        <p className="mt-3 text-sm text-text-secondary">{t.profile.closingEmailNote}</p>
       </div>
     </FadeIn>
   )

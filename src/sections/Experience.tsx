@@ -3,7 +3,9 @@ import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { FadeIn } from '@/components/ui/Reveal'
 import { SectionMarker, SectionTitle } from '@/components/ui/SectionHeading'
-import { experience, type ExperienceEntry } from '@/data/experience'
+import type { ExperienceEntry } from '@/data/experience'
+import { useExperience, useProjects } from '@/i18n/content'
+import { useLocalePath, useT } from '@/i18n/useLocale'
 import { findProject } from '@/lib/project'
 import { cn } from '@/lib/utils'
 
@@ -13,6 +15,8 @@ import { cn } from '@/lib/utils'
  * fica preso à esquerda enquanto a trajetória rola ao lado.
  */
 export function Experience() {
+  const t = useT()
+  const experience = useExperience()
   const listRef = useRef<HTMLOListElement>(null)
   const reduced = useReducedMotion()
   const { scrollYProgress } = useScroll({ target: listRef, offset: ['start 55%', 'end 55%'] })
@@ -21,28 +25,27 @@ export function Experience() {
   return (
     <section id="experiencia" aria-labelledby="experiencia-title" className="section-y">
       <div className="shell">
-        <SectionMarker index="05" label="Experiência" />
+        <SectionMarker index="05" label={t.experience.marker} />
 
         <div className="grid-editorial mt-12 gap-y-16 sm:mt-16">
           <div className="col-span-4 md:col-span-8 lg:col-span-4">
             <div className="lg:sticky lg:top-28">
               <div id="experiencia-title">
-                <SectionTitle lines={['Trajetória', <>até <span className="text-brand-light">aqui</span>.</>]} />
+                <SectionTitle lines={[t.experience.titleLine0, <>{t.experience.titleLine1Before}<span className="text-brand-light">{t.experience.titleLine1Accent}</span>{t.experience.titleLine1After}</>]} />
               </div>
               <FadeIn delay={0.12}>
                 <p className="mt-8 max-w-sm text-base leading-relaxed text-text-secondary">
-                  O que foi construído em cada lugar, e com quê. Da graduação ao estágio, com um projeto pessoal correndo
-                  em paralelo.
+                  {t.experience.intro}
                 </p>
               </FadeIn>
               <FadeIn delay={0.18} className="mt-8 flex gap-6 font-mono text-xs text-text-secondary">
                 <span className="flex items-center gap-2">
                   <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
-                  Atual
+                  {t.experience.current}
                 </span>
                 <span className="flex items-center gap-2">
                   <span aria-hidden="true" className="size-1.5 rounded-full border border-text-secondary" />
-                  Concluído
+                  {t.experience.completed}
                 </span>
               </FadeIn>
             </div>
@@ -68,6 +71,9 @@ export function Experience() {
 }
 
 function TimelineItem({ entry }: { entry: ExperienceEntry }) {
+  const t = useT()
+  const localePath = useLocalePath()
+  const projects = useProjects()
   const ref = useRef<HTMLLIElement>(null)
   // Alcançado quando o topo do item passa do meio da tela (e volta ao subir).
   const reached = useInView(ref, { margin: '0px 0px -45% 0px' })
@@ -95,7 +101,7 @@ function TimelineItem({ entry }: { entry: ExperienceEntry }) {
               aria-hidden="true"
               className={cn('size-1.5 rounded-full', current ? 'bg-success' : 'border border-text-secondary')}
             />
-            {current ? 'Atual' : 'Concluído'}
+            {current ? t.experience.current : t.experience.completed}
           </p>
         </div>
 
@@ -105,10 +111,10 @@ function TimelineItem({ entry }: { entry: ExperienceEntry }) {
 
         {entry.work && (
           <div className="mt-6 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
-            <span className="label text-text-secondary">Construído</span>
+            <span className="label text-text-secondary">{t.experience.built}</span>
             {entry.work.map((item) =>
-              item.slug && findProject(item.slug) ? (
-                <Link key={item.label} to={`/projetos/${item.slug}`} className="link-draw text-text transition-colors hover:text-brand-light">
+              item.slug && findProject(item.slug, projects) ? (
+                <Link key={item.label} to={localePath(`/projetos/${item.slug}`)} className="link-draw text-text transition-colors hover:text-brand-light">
                   {item.label}
                 </Link>
               ) : (
@@ -121,7 +127,7 @@ function TimelineItem({ entry }: { entry: ExperienceEntry }) {
         )}
         {entry.stack && (
           <p className="mt-4 font-mono text-xs leading-relaxed text-text-secondary">
-            <span className="sr-only">Stack: </span>
+            <span className="sr-only">{t.experience.stackSr}</span>
             {entry.stack.join(' · ')}
           </p>
         )}

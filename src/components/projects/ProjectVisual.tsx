@@ -1,5 +1,6 @@
 import { Clock } from 'lucide-react'
 import { Picture } from '@/components/ui/Picture'
+import { useT } from '@/i18n/useLocale'
 import type { Project } from '@/types/project'
 import { cn, imageBase } from '@/lib/utils'
 
@@ -41,6 +42,7 @@ interface ProjectVisualProps {
 }
 
 export function ProjectVisual({ project }: ProjectVisualProps) {
+  const t = useT()
   const accent = accentMap[project.accent]
 
   return (
@@ -60,7 +62,7 @@ export function ProjectVisual({ project }: ProjectVisualProps) {
               : project.links.live
                 ? project.links.live.replace(/^https?:\/\//, '')
                 : project.inProgress
-                  ? 'privado · em desenvolvimento'
+                  ? t.project.privateDomain
                   : `${project.slug}.vercel.app`}
           </div>
         </div>
@@ -69,7 +71,7 @@ export function ProjectVisual({ project }: ProjectVisualProps) {
           <div className="relative flex-1 overflow-hidden">
             <Picture
               base={imageBase(project.image)}
-              alt={`Captura de tela do projeto ${project.title}`}
+              alt={t.project.screenshotAlt(project.title)}
               sizes="(min-width: 1180px) 1116px, 100vw"
               width={1600}
               height={1000}
@@ -118,6 +120,7 @@ function EcommercePreview({ accent }: { accent: Accent }) {
 const SELECTED_SEATS = new Set([10, 11, 18, 19])
 
 function CinemaPreview({ accent }: { accent: Accent }) {
+  const t = useT()
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4">
       <div className={cn('h-1.5 w-3/5 rounded-full bg-gradient-to-r opacity-80', accent.bar)} />
@@ -130,13 +133,14 @@ function CinemaPreview({ accent }: { accent: Accent }) {
         ))}
       </div>
       <div className="rounded-full border border-white/10 px-3 py-1 font-mono text-[10px] text-text-muted">
-        4 poltronas selecionadas
+        {t.project.cinemaSeats}
       </div>
     </div>
   )
 }
 
 function SaasPreview({ accent }: { accent: Accent }) {
+  const t = useT()
   return (
     <div className="flex h-full flex-col justify-between gap-3">
       <div className="grid grid-cols-3 gap-2">
@@ -150,7 +154,7 @@ function SaasPreview({ accent }: { accent: Accent }) {
 
       <div className="flex-1 rounded-lg border border-white/[0.06] bg-surface p-3">
         <svg viewBox="0 0 200 70" className="h-full w-full" preserveAspectRatio="none" fill="none">
-          <title>Performance ao longo do tempo</title>
+          <title>{t.project.chartTitle}</title>
           <path
             d="M0 55 L28 40 L56 48 L84 22 L112 30 L140 12 L168 18 L200 4"
             stroke="var(--color-success)"
@@ -176,12 +180,13 @@ function SaasPreview({ accent }: { accent: Accent }) {
 }
 
 function PlaceholderPreview({ accent }: { accent: Accent }) {
+  const t = useT()
   return (
     <div className="flex h-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-border-strong text-center">
       <div className={cn('flex h-9 w-9 items-center justify-center rounded-full', accent.chip)}>
         <Clock size={16} />
       </div>
-      <p className="font-mono text-xs text-text-muted">Estudo de caso em construção</p>
+      <p className="font-mono text-xs text-text-muted">{t.project.caseInProgress}</p>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { startTransition, useEffect, useState } from 'react'
+import { usePageMeta, useT } from '@/i18n/useLocale'
 import { About } from '@/sections/About'
 import { Automations } from '@/sections/Automations'
 import { Capabilities } from '@/sections/Capabilities'
@@ -26,6 +27,8 @@ import { Projects } from '@/sections/Projects'
  * não espera pelo render de ~1.300 nós que ainda estão fora da tela.
  */
 export function HomePage() {
+  const t = useT()
+  usePageMeta(t.meta.homeTitle, t.meta.homeDescription)
   const [rest, setRest] = useState(false)
 
   useEffect(() => {

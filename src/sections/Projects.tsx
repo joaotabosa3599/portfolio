@@ -2,12 +2,9 @@ import { ProjectFeature, type FeatureLayout } from '@/components/projects/Projec
 import { ProjectIndex } from '@/components/projects/ProjectIndex'
 import { FadeIn } from '@/components/ui/Reveal'
 import { SectionMarker, SectionTitle } from '@/components/ui/SectionHeading'
-import { projects } from '@/data/projects'
+import { useProjects } from '@/i18n/content'
+import { useT } from '@/i18n/useLocale'
 import { isAutomation, pad } from '@/lib/project'
-
-const web = projects.filter((project) => !isAutomation(project))
-const showcase = web.filter((project) => project.showcase)
-const others = web.filter((project) => !project.showcase)
 
 /**
  * Composição da galeria a partir da ordem dos dados: o primeiro é o destaque,
@@ -20,27 +17,30 @@ function layoutFor(index: number, total: number): FeatureLayout {
   return 'split'
 }
 
-const lead = showcase.slice(0, 1)
-const pairStart = showcase.length >= 5 ? showcase.length - 2 : showcase.length
-const middle = showcase.slice(1, pairStart)
-const pair = showcase.slice(pairStart)
-
 export function Projects() {
+  const t = useT()
+  const projects = useProjects()
+  const web = projects.filter((project) => !isAutomation(project))
+  const showcase = web.filter((project) => project.showcase)
+  const others = web.filter((project) => !project.showcase)
+  const lead = showcase.slice(0, 1)
+  const pairStart = showcase.length >= 5 ? showcase.length - 2 : showcase.length
+  const middle = showcase.slice(1, pairStart)
+  const pair = showcase.slice(pairStart)
   const total = showcase.length
 
   return (
     <section id="projetos" aria-labelledby="projetos-title" className="section-y relative">
       <div className="shell">
-        <SectionMarker index="01" label="Produtos web" aside={`${pad(web.length)} projetos`} />
+        <SectionMarker index="01" label={t.projects.marker} aside={t.projects.count(pad(web.length))} />
 
         <div className="grid-editorial mt-12 gap-y-8 sm:mt-16">
           <div id="projetos-title" className="col-span-4 md:col-span-8 lg:col-span-8">
-            <SectionTitle lines={['Sistemas reais,', <>do schema ao <span className="text-brand-light">pixel</span>.</>]} indent />
+            <SectionTitle lines={[t.projects.titleLine0, <>{t.projects.titleLine1Before}<span className="text-brand-light">{t.projects.titleLine1Accent}</span>{t.projects.titleLine1After}</>]} indent />
           </div>
           <FadeIn delay={0.15} className="col-span-4 self-end md:col-span-6 lg:col-span-4 lg:pb-3">
             <p className="text-base leading-relaxed text-text-secondary sm:text-lg">
-              {total} estudos de caso com o problema, a minha contribuição, a decisão técnica que define cada um e o
-              resultado. Os demais projetos estão no índice ao final.
+              {t.projects.intro(total)}
             </p>
           </FadeIn>
         </div>
@@ -79,8 +79,8 @@ export function Projects() {
           <div className="mt-32 sm:mt-44">
             <div className="flex items-end justify-between gap-6 pb-6">
               <FadeIn as="div">
-                <h3 className="title text-3xl text-text sm:text-4xl">Outros projetos</h3>
-                <p className="mt-2 text-sm text-text-secondary">Avaliações técnicas, processos seletivos e estudos.</p>
+                <h3 className="title text-3xl text-text sm:text-4xl">{t.projects.others}</h3>
+                <p className="mt-2 text-sm text-text-secondary">{t.projects.othersSub}</p>
               </FadeIn>
               <FadeIn as="p" className="font-mono text-xs text-text-secondary">
                 {pad(total + 1)}–{pad(web.length)}

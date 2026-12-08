@@ -3,6 +3,9 @@ import { Link, useLocation } from 'react-router-dom'
 import { Deco } from '@/components/ui/Deco'
 import { Monogram } from '@/components/ui/Monogram'
 import { site } from '@/data/site'
+import { isHomePath } from '@/i18n/locale'
+import { useLocalePath, useT } from '@/i18n/useLocale'
+import { useSite } from '@/i18n/content'
 import { scrollTo } from '@/lib/scroll'
 
 /**
@@ -11,7 +14,10 @@ import { scrollTo } from '@/lib/scroll'
  */
 export function Footer() {
   const { pathname } = useLocation()
-  const isHome = pathname === '/'
+  const t = useT()
+  const localePath = useLocalePath()
+  const { name, role, nav } = useSite()
+  const isHome = isHomePath(pathname)
   const year = new Date().getFullYear()
 
   return (
@@ -20,17 +26,17 @@ export function Footer() {
         <div className="col-span-4 md:col-span-8 lg:col-span-5">
           <Monogram className="text-5xl sm:text-6xl" />
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-text-secondary">
-            {site.name} — {site.role}. Produtos inteiros, do banco de dados à interface.
+            {t.footer.blurb(name, role)}
           </p>
         </div>
 
-        <nav aria-label="Rodapé" className="col-span-2 md:col-span-3 lg:col-span-3 lg:col-start-7">
-          <h2 className="label text-text-secondary">Índice</h2>
+        <nav aria-label={t.footer.nav} className="col-span-2 md:col-span-3 lg:col-span-3 lg:col-start-7">
+          <h2 className="label text-text-secondary">{t.footer.index}</h2>
           <ul className="mt-5 space-y-2.5 text-sm">
-            {site.nav.map((item) => (
+            {nav.map((item) => (
               <li key={item.href}>
                 <Link
-                  to={isHome ? item.href : `/${item.href}`}
+                  to={isHome ? item.href : localePath(`/${item.href}`)}
                   className="group inline-flex items-baseline gap-3 text-text-secondary transition-colors hover:text-text"
                 >
                   <Deco text={item.index} className="font-mono text-[0.6875rem] text-text-muted" />
@@ -42,16 +48,16 @@ export function Footer() {
         </nav>
 
         <div className="col-span-2 md:col-span-3 lg:col-span-3">
-          <h2 className="label text-text-secondary">Contato</h2>
+          <h2 className="label text-text-secondary">{t.footer.contact}</h2>
           <ul className="mt-5 space-y-2.5 text-sm">
             <li>
               <a href={`mailto:${site.email}`} className="link-draw text-text-secondary transition-colors hover:text-text">
-                Email
+                {t.footer.email}
               </a>
             </li>
             <li>
-              <Link to="/perfil" className="link-draw text-text-secondary transition-colors hover:text-text">
-                Currículo
+              <Link to={localePath('/perfil')} className="link-draw text-text-secondary transition-colors hover:text-text">
+                {t.footer.resume}
               </Link>
             </li>
             <li>
@@ -65,14 +71,14 @@ export function Footer() {
 
         <div className="col-span-4 flex flex-col-reverse gap-6 border-t border-border pt-6 md:col-span-8 sm:flex-row sm:items-center sm:justify-between lg:col-span-12">
           <p className="font-mono text-xs text-text-secondary">
-            © {year} {site.name} · Desenhado e construído por mim · React, TypeScript, Framer Motion
+            © {year} {name} · {t.footer.credit} · React, TypeScript, Framer Motion
           </p>
           <button
             type="button"
             onClick={() => scrollTo(0)}
             className="group inline-flex items-center gap-2 self-start font-mono text-xs uppercase tracking-[0.08em] text-text-secondary transition-colors hover:text-text sm:self-auto"
           >
-            Voltar ao topo
+            {t.footer.backToTop}
             <ArrowUp size={14} aria-hidden="true" className="transition-transform duration-[var(--dur-hover)] group-hover:-translate-y-0.5" />
           </button>
         </div>

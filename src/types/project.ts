@@ -29,9 +29,25 @@ export interface ProjectHighlight {
   lines: string[]
 }
 
+/** Slugs de todos os projetos: as versões em outras línguas precisam cobrir cada um. */
+export type ProjectSlug =
+  | 'debrief'
+  | 'constela-orion'
+  | 'connect-valley'
+  | 'mapa-disc'
+  | 'central-chamados'
+  | 'site-loading'
+  | 'goup-training'
+  | 'ana-bijus'
+  | 'cinesol-cinema'
+  | 'jogo-da-velha'
+  | 'bot-previdenciario'
+  | 'bot-relatorio'
+  | 'bot-connect-valley'
+
 export interface Project {
   id: string
-  slug: string
+  slug: ProjectSlug
   /** Slugs antigos que ainda podem estar em links por aí; redirecionam para `slug`. */
   previousSlugs?: string[]
   title: string
@@ -65,6 +81,23 @@ export interface Project {
   frameLabel?: string
   /** Status explícito, quando os campos de link não contam a história (ex.: uso interno). */
   statusLabel?: { label: string; live: boolean }
+  highlight?: ProjectHighlight
+  caseStudy?: CaseStudy
+}
+
+/**
+ * Campos de um projeto que mudam de língua. Links, stack curta, categoria,
+ * imagem e flags ficam no dado base; a versão traduzida só substitui estes.
+ */
+export interface ProjectText {
+  title: string
+  tagline: string
+  kindLabel?: string
+  role?: string
+  collaboration?: string
+  frameLabel?: string
+  statusLabel?: { label: string; live: boolean }
+  brief?: ProjectBrief
   highlight?: ProjectHighlight
   caseStudy?: CaseStudy
 }

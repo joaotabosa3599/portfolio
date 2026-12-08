@@ -7,6 +7,7 @@ import { GithubIcon } from '@/components/ui/BrandIcons'
 import { Deco } from '@/components/ui/Deco'
 import { FadeIn } from '@/components/ui/Reveal'
 import { useCursorLabel } from '@/hooks/useCursorLabel'
+import { useLocalePath, useT } from '@/i18n/useLocale'
 import { DUR, EASE, revealViewport } from '@/lib/motion'
 import { pad, projectMeta } from '@/lib/project'
 import { cn } from '@/lib/utils'
@@ -39,6 +40,7 @@ export function ProjectFeature({ project, index, total, layout, reverse = false 
 type Props = Omit<ProjectFeatureProps, 'layout'>
 
 function LeadFeature({ project, index, total }: Props) {
+  const t = useT()
   return (
     <article aria-labelledby={`${project.slug}-title`}>
       <div className="grid-editorial gap-y-6">
@@ -63,19 +65,19 @@ function LeadFeature({ project, index, total }: Props) {
       <dl className="grid-editorial mt-10 gap-y-8 sm:mt-14">
         {project.brief && (
           <>
-            <Spec term="Problema" className="col-span-4 lg:col-span-3" delay={0}>
+            <Spec term={t.project.problem} className="col-span-4 lg:col-span-3" delay={0}>
               {project.brief.problem}
             </Spec>
-            <Spec term="Contribuição" className="col-span-4 lg:col-span-3" delay={0.06}>
+            <Spec term={t.project.contribution} className="col-span-4 lg:col-span-3" delay={0.06}>
               {project.brief.contribution}
             </Spec>
-            <Spec term="Resultado" className="col-span-4 lg:col-span-3" delay={0.12}>
+            <Spec term={t.project.result} className="col-span-4 lg:col-span-3" delay={0.12}>
               {project.brief.result}
             </Spec>
           </>
         )}
         {project.highlight && (
-          <Spec term={`Decisão · ${project.highlight.label}`} className="col-span-4 lg:col-span-3" delay={0.18}>
+          <Spec term={`${t.project.decision} · ${project.highlight.label}`} className="col-span-4 lg:col-span-3" delay={0.18}>
             <DecisionLines lines={project.highlight.lines} />
           </Spec>
         )}
@@ -87,6 +89,7 @@ function LeadFeature({ project, index, total }: Props) {
 }
 
 function SplitFeature({ project, index, total, reverse }: Props) {
+  const t = useT()
   return (
     <article aria-labelledby={`${project.slug}-title`} className="grid-editorial items-start gap-y-10">
       <div
@@ -116,9 +119,9 @@ function SplitFeature({ project, index, total, reverse }: Props) {
 
         {project.brief && (
           <FadeIn as="dl" delay={0.14} className="mt-8 divide-y divide-border border-y border-border">
-            <Row term="Problema">{project.brief.problem}</Row>
-            <Row term="Contribuição">{project.brief.contribution}</Row>
-            <Row term="Resultado">{project.brief.result}</Row>
+            <Row term={t.project.problem}>{project.brief.problem}</Row>
+            <Row term={t.project.contribution}>{project.brief.contribution}</Row>
+            <Row term={t.project.result}>{project.brief.result}</Row>
           </FadeIn>
         )}
 
@@ -130,6 +133,7 @@ function SplitFeature({ project, index, total, reverse }: Props) {
 }
 
 function CompactFeature({ project, index, total }: Props) {
+  const t = useT()
   return (
     <article aria-labelledby={`${project.slug}-title`}>
       <Media project={project} sizes="(min-width: 1024px) 45vw, 100vw" />
@@ -144,7 +148,7 @@ function CompactFeature({ project, index, total }: Props) {
           <p className="mt-4 max-w-xl text-base leading-relaxed text-text-secondary">{project.tagline}</p>
           {project.brief && (
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-text-secondary">
-              <span className="label mr-2 text-text">Contribuição</span>
+              <span className="label mr-2 text-text">{t.project.contribution}</span>
               {project.brief.contribution}
             </p>
           )}
@@ -158,13 +162,14 @@ function CompactFeature({ project, index, total }: Props) {
 /* ------------------------------------------------------------------------- */
 
 function Kicker({ project, index, total }: { project: Project; index: number; total: number }) {
+  const t = useT()
   return (
     <FadeIn as="p" y={6} className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-text-secondary">
       <span className="text-brand-light">{pad(index + 1)}</span>
-      <span className="sr-only">de {total}</span>
+      <span className="sr-only">{t.project.ofTotal(total)}</span>
       <Deco text={`/ ${pad(total)}`} className="text-text-muted" />
       <span aria-hidden="true" className="h-px w-6 bg-border-strong" />
-      <span>{projectMeta(project)}</span>
+      <span>{projectMeta(project, t)}</span>
     </FadeIn>
   )
 }
@@ -189,6 +194,8 @@ function Media({
   aspect?: string
   sizes?: string
 }) {
+  const t = useT()
+  const localePath = useLocalePath()
   const zoneRef = useRef<HTMLAnchorElement>(null)
   const labelRef = useRef<HTMLSpanElement>(null)
   useCursorLabel(zoneRef, labelRef)
@@ -198,7 +205,7 @@ function Media({
       <motion.div variants={frameReveal} transition={{ duration: DUR.title * 1.2, ease: EASE.premium }}>
         <Link
           ref={zoneRef}
-          to={`/projetos/${project.slug}`}
+          to={localePath(`/projetos/${project.slug}`)}
           tabIndex={-1}
           aria-hidden="true"
           className="group/media relative block rounded-xl"
@@ -209,7 +216,7 @@ function Media({
             data-visible="false"
             className="pointer-events-none absolute left-0 top-0 z-20 flex items-center gap-1.5 whitespace-nowrap rounded-full bg-text px-3.5 py-2 text-xs font-medium text-bg opacity-0 transition-opacity duration-200 data-[visible=true]:opacity-100"
           >
-            Ver estudo de caso <ArrowUpRight size={13} />
+            {t.project.viewCase} <ArrowUpRight size={13} />
           </span>
         </Link>
       </motion.div>
@@ -237,12 +244,13 @@ function Row({ term, children }: { term: string; children: ReactNode }) {
 
 /** A decisão técnica do projeto, como ficha: os `highlight` reais dos dados. */
 function Decision({ project, className, delay }: { project: Project; className?: string; delay: number }) {
+  const t = useT()
   if (!project.highlight) return null
   return (
     <FadeIn delay={delay} className={cn('rounded-lg border border-border bg-surface/60 p-4', className)}>
       <p className="label flex items-center gap-2 text-text-secondary">
         <span aria-hidden="true" className="size-1.5 rotate-45 bg-brand" />
-        Decisão · {project.highlight.label}
+        {t.project.decision} · {project.highlight.label}
       </p>
       <DecisionLines lines={project.highlight.lines} className="mt-3" />
     </FadeIn>
@@ -263,19 +271,21 @@ function DecisionLines({ lines, className }: { lines: string[]; className?: stri
 }
 
 function Footer({ project, className, stacked = false }: { project: Project; className?: string; stacked?: boolean }) {
+  const t = useT()
+  const localePath = useLocalePath()
   return (
     <FadeIn
       delay={0.2}
       className={cn('flex flex-col gap-5', !stacked && 'lg:flex-row lg:items-center lg:justify-between', className)}
     >
       <p className="font-mono text-xs leading-relaxed text-text-secondary">
-        <span className="sr-only">Stack: </span>
+        <span className="sr-only">{t.project.stackSr}</span>
         {project.tech.join(' · ')}
       </p>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-        <Link to={`/projetos/${project.slug}`} className="group inline-flex items-center gap-2 font-medium text-text">
+        <Link to={localePath(`/projetos/${project.slug}`)} className="group inline-flex items-center gap-2 font-medium text-text">
           <span className="link-draw">
-            Estudo de caso<span className="sr-only">: {project.title}</span>
+            {t.project.caseStudy}<span className="sr-only">: {project.title}</span>
           </span>
           <ArrowRight size={15} aria-hidden="true" className="arrow-shift text-brand-light" />
         </Link>
@@ -287,7 +297,7 @@ function Footer({ project, className, stacked = false }: { project: Project; cla
             className="group inline-flex items-center gap-1.5 text-text-secondary transition-colors hover:text-text"
           >
             <span className="link-draw">
-              Site<span className="sr-only"> de {project.title} (abre em nova aba)</span>
+              {t.project.site}<span className="sr-only">{t.project.siteSr(project.title)}</span>
             </span>
             <ArrowUpRight size={14} aria-hidden="true" className="arrow-diag" />
           </a>
@@ -301,7 +311,7 @@ function Footer({ project, className, stacked = false }: { project: Project; cla
           >
             <GithubIcon size={14} />
             <span className="link-draw">
-              Código<span className="sr-only"> de {project.title} (abre em nova aba)</span>
+              {t.project.code}<span className="sr-only">{t.project.codeSr(project.title)}</span>
             </span>
           </a>
         )}

@@ -4,15 +4,9 @@ import { Link } from 'react-router-dom'
 import { FadeIn, Rule } from '@/components/ui/Reveal'
 import { SectionMarker, SectionTitle } from '@/components/ui/SectionHeading'
 import { LAYERS } from '@/components/hero/layers'
-import { site } from '@/data/site'
+import { useSite } from '@/i18n/content'
+import { useLocalePath, useT } from '@/i18n/useLocale'
 import { DUR, EASE, revealViewport } from '@/lib/motion'
-
-const facts: { term: string; value: string; detail?: string }[] = [
-  { term: 'Formação', value: 'Engenharia da Computação', detail: 'UFC · em andamento' },
-  { term: 'Hoje', value: 'Estágio em Desenvolvimento', detail: 'RF Group' },
-  { term: 'Projeto pessoal', value: 'Debrief', detail: 'SaaS em desenvolvimento ativo' },
-  { term: 'Base', value: site.location },
-]
 
 /**
  * Editorial e quase parado depois da galeria: uma ficha técnica à esquerda
@@ -21,16 +15,21 @@ const facts: { term: string; value: string; detail?: string }[] = [
  * três camadas da escultura do hero.
  */
 export function About() {
+  const t = useT()
+  const localePath = useLocalePath()
+  const { location } = useSite()
+  const facts = t.about.facts.map((fact) => ({ ...fact, value: fact.value || location }))
+
   return (
     <section id="sobre" aria-labelledby="sobre-title" className="section-y relative">
       <div className="shell">
-        <SectionMarker index="03" label="Sobre" />
+        <SectionMarker index="03" label={t.about.marker} />
 
         <div className="grid-editorial mt-12 gap-y-14 sm:mt-16">
           <aside className="relative order-2 col-span-4 md:col-span-8 lg:order-none lg:col-span-4 lg:pr-10">
             <div className="lg:sticky lg:top-28">
               <FadeIn as="p" className="label text-text-secondary">
-                Ficha
+                {t.about.sheet}
               </FadeIn>
               <dl className="mt-6 grid grid-cols-1 gap-x-6 border-t border-border sm:grid-cols-2 lg:grid-cols-1">
                 {facts.map((fact, i) => (
@@ -44,8 +43,8 @@ export function About() {
                 ))}
               </dl>
               <FadeIn delay={facts.length * 0.06}>
-                <Link to="/perfil" className="group mt-6 inline-flex items-center gap-2 text-sm text-text transition-colors hover:text-brand-light">
-                  <span className="link-draw">Currículo completo</span>
+                <Link to={localePath('/perfil')} className="group mt-6 inline-flex items-center gap-2 text-sm text-text transition-colors hover:text-brand-light">
+                  <span className="link-draw">{t.about.fullResume}</span>
                   <ArrowRight size={14} aria-hidden="true" className="arrow-shift" />
                 </Link>
               </FadeIn>
@@ -56,34 +55,30 @@ export function About() {
 
           <div className="col-span-4 md:col-span-8 lg:col-span-7 lg:col-start-6">
             <div id="sobre-title">
-              <SectionTitle lines={['Penso o produto', <><span className="text-brand-light">inteiro</span>.</>]} />
+              <SectionTitle lines={[t.about.titleLine0, <><span className="text-brand-light">{t.about.titleAccent}</span>{t.about.titleAfter}</>]} />
             </div>
 
             <FadeIn delay={0.1}>
               <p className="mt-10 text-subtitle text-text sm:mt-12">
-                Comecei pelo front-end. Construir aplicações do zero — banco, autenticação, APIs em tempo real e a
-                interface — me levou ao full-stack de verdade.
+                {t.about.lead}
               </p>
             </FadeIn>
 
             <div className="mt-8 grid gap-6 text-base leading-relaxed text-text-secondary md:grid-cols-2 md:gap-8">
               <FadeIn delay={0.15} as="p">
-                Hoje penso em produto de ponta a ponta: da modelagem do schema até a última animação da interface. Na RF
-                Group, isso são serviços compartilhados pelo grupo inteiro, com a fronteira de acesso decidida no banco,
-                e automações: um bot de WhatsApp para os clientes e um robô que lê o sistema de processos pela equipe.
+                {t.about.p1}
               </FadeIn>
               <FadeIn delay={0.2} as="p">
-                Gosto de unir design minimalista com engenharia sólida: código fácil de ler tanto quanto de usar. O
-                Debrief é o laboratório onde testo arquitetura e produto antes de levar para o trabalho.
+                {t.about.p2}
               </FadeIn>
             </div>
 
             <FadeIn as="figure" delay={0.1} className="mt-16 border-l border-brand pl-6 sm:mt-20 sm:pl-8">
               <blockquote className="display text-[clamp(1.75rem,3.4vw,3rem)] leading-[1.05] tracking-[-0.035em] text-text">
-                Cada camada <span className="text-brand-light">decide</span> o que a próxima pode ver.
+                {t.about.quoteBefore}<span className="text-brand-light">{t.about.quoteAccent}</span>{t.about.quoteAfter}
               </blockquote>
               <figcaption className="mt-4 font-mono text-xs text-text-secondary">
-                RLS, RPCs e webhooks assinados: a fronteira fica no banco, não na tela.
+                {t.about.quoteCaption}
               </figcaption>
             </FadeIn>
 
@@ -100,18 +95,19 @@ export function About() {
  * a ponta — dados, aplicação, experiência.
  */
 function Dimension() {
+  const t = useT()
   return (
     <motion.div
       className="mt-16 sm:mt-20"
       initial="hidden"
       whileInView="visible"
       viewport={revealViewport}
-      aria-label="Atuação nas três camadas: dados, aplicação e experiência"
+      aria-label={t.about.dimensionLabel}
       role="img"
     >
       <div className="flex items-center justify-between font-mono text-[0.6875rem] text-text-secondary">
-        <span>do banco</span>
-        <span>à interface</span>
+        <span>{t.about.dimensionFrom}</span>
+        <span>{t.about.dimensionTo}</span>
       </div>
       <div className="relative mt-3 h-3">
         <motion.span

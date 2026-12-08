@@ -1,11 +1,15 @@
 import { motion, useScroll, useSpring } from 'framer-motion'
 import { useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { LanguageSwitch } from '@/components/layout/LanguageSwitch'
 import { MobileMenu } from '@/components/layout/MobileMenu'
 import { GithubIcon, LinkedinIcon } from '@/components/ui/BrandIcons'
 import { Deco } from '@/components/ui/Deco'
 import { Monogram } from '@/components/ui/Monogram'
 import { site } from '@/data/site'
+import { isHomePath } from '@/i18n/locale'
+import { useLocalePath, useT } from '@/i18n/useLocale'
+import { useSite } from '@/i18n/content'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { useScrolled } from '@/hooks/useScrolled'
 import { SPRING } from '@/lib/motion'
@@ -27,14 +31,18 @@ export function Navbar() {
   const [hovered, setHovered] = useState<string | null>(null)
   const scrolled = useScrolled(24)
   const { pathname } = useLocation()
-  const isHome = pathname === '/'
+  const t = useT()
+  const localePath = useLocalePath()
+  const { name, nav } = useSite()
+  const isHome = isHomePath(pathname)
+  const profilePath = localePath('/perfil')
   const activeId = useActiveSection(isHome ? sectionIds : noSections)
   const toggleRef = useRef<HTMLButtonElement>(null)
 
   const { scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 260, damping: 40, mass: 0.4 })
 
-  const resolveHref = (href: string) => (isHome ? href : `/${href}`)
+  const resolveHref = (href: string) => (isHome ? href : localePath(`/${href}`))
   const marked = hovered ?? activeId
 
   return (
@@ -61,14 +69,14 @@ export function Navbar() {
                 scrolled ? 'opacity-0' : 'opacity-100',
               )}
             >
-              {site.name}
+              {name}
             </span>
-            <span className="sr-only"> — página inicial</span>
+            <span className="sr-only">{t.navbar.homeSr}</span>
           </Link>
 
-          <nav aria-label="Navegação principal" className="hidden md:block">
+          <nav aria-label={t.navbar.main} className="hidden md:block">
             <ul className="flex items-center" onPointerLeave={() => setHovered(null)}>
-              {site.nav.map((item) => {
+              {nav.map((item) => {
                 const id = item.href.slice(1)
                 const active = isHome && activeId === id
                 return (
@@ -110,17 +118,18 @@ export function Navbar() {
           </nav>
 
           <div className="hidden items-center gap-1 md:flex">
+            <LanguageSwitch className="mr-3" />
             <Link
-              to="/perfil"
-              aria-current={pathname === '/perfil' ? 'page' : undefined}
+              to={profilePath}
+              aria-current={pathname === profilePath ? 'page' : undefined}
               className={cn(
                 'mr-2 inline-flex h-9 items-center rounded-full border px-4 text-[0.8125rem] transition-colors duration-[var(--dur-hover)]',
-                pathname === '/perfil'
+                pathname === profilePath
                   ? 'border-brand-muted text-text'
                   : 'border-border-strong text-text-secondary hover:border-text-muted hover:text-text',
               )}
             >
-              Currículo
+              {t.navbar.resume}
             </Link>
             <SocialIcon href={site.social.github} label="GitHub">
               <GithubIcon size={17} />
@@ -134,7 +143,7 @@ export function Navbar() {
             ref={toggleRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+            aria-label={menuOpen ? t.navbar.closeMenu : t.navbar.openMenu}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
             className="relative -mr-2 flex size-11 items-center justify-center rounded-full text-text md:hidden"
@@ -171,6 +180,7 @@ export function Navbar() {
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         resolveHref={resolveHref}
+        nav={nav}
         activeId={isHome ? activeId : ''}
         returnFocusRef={toggleRef}
       />

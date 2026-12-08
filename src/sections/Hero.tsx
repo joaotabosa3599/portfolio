@@ -2,12 +2,13 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion
 import { ArrowRight } from 'lucide-react'
 import { startTransition, useEffect, useRef, useState } from 'react'
 import { ArchitectureSculpture } from '@/components/hero/ArchitectureSculpture'
-import { LAYERS, SCULPTURE_SOURCE } from '@/components/hero/layers'
+import { LAYERS } from '@/components/hero/layers'
 import { GridGuides } from '@/components/atmosphere/GridGuides'
 import { AvailabilityBadge } from '@/components/ui/AvailabilityBadge'
 import { Button } from '@/components/ui/Button'
 import { Deco } from '@/components/ui/Deco'
-import { site } from '@/data/site'
+import { useSite } from '@/i18n/content'
+import { useT } from '@/i18n/useLocale'
 import { useMagnetic } from '@/hooks/useMagnetic'
 import { usePointerScene } from '@/hooks/usePointerScene'
 import { DUR, EASE, HERO_SEQUENCE } from '@/lib/motion'
@@ -29,6 +30,8 @@ const enter = (delay: number, y = 14, from = 0) => ({
  * headline às camadas da escultura e à legenda abaixo dela.
  */
 export function Hero() {
+  const t = useT()
+  const site = useSite()
   const sectionRef = useRef<HTMLElement>(null)
   const magneticRef = useMagnetic<HTMLSpanElement>()
   const [focus, setFocus] = useState<number | null>(null)
@@ -85,13 +88,13 @@ export function Hero() {
 
           <h1 id="hero-title" className="mt-9 sm:mt-11">
             <HeadlineLine index={0} className="font-display text-[clamp(1.375rem,5.4vw,2rem)] font-normal leading-tight tracking-[-0.025em] text-text-secondary lg:text-[clamp(1.75rem,2.3vw,2.5rem)]">
-              Produtos inteiros,
+              {t.hero.line0}
             </HeadlineLine>
             <HeadlineLine index={1} className="display mt-2 text-hero text-text lg:text-hero-lg">
-              do banco<LayerTag>01</LayerTag>
+              {t.hero.line1}<LayerTag>01</LayerTag>
             </HeadlineLine>
             <HeadlineLine index={2} className="display text-hero text-text lg:text-hero-lg">
-              à <span className="text-brand-light">interface</span>.<LayerTag>03</LayerTag>
+              {t.hero.line2Before}<span className="text-brand-light">{t.hero.line2Accent}</span>{t.hero.line2After}<LayerTag>03</LayerTag>
             </HeadlineLine>
           </h1>
 
@@ -102,19 +105,17 @@ export function Hero() {
             {...enter(HERO_SEQUENCE.body, 10, 0.01)}
             className="mt-8 max-w-[34rem] text-base leading-relaxed text-text-secondary sm:mt-10 sm:text-lg"
           >
-            Estudante de Engenharia da Computação na UFC e estagiário de desenvolvimento na RF Group. Modelo o schema,
-            fecho a fronteira de acesso no banco e levo o produto até a última interação da interface. Também faço bots
-            de WhatsApp e robôs que tiram o trabalho repetido da equipe.
+            {t.hero.body}
           </motion.p>
 
           <motion.div {...enter(HERO_SEQUENCE.actions, 10)} className="mt-10 flex flex-wrap items-center gap-3 sm:gap-4">
             <span ref={magneticRef} className="inline-block">
               <Button to="#projetos" size="lg" icon={<ArrowRight size={17} strokeWidth={1.75} />}>
-                Explorar projetos
+                {t.hero.explore}
               </Button>
             </span>
             <Button to="#contato" variant="secondary" size="lg">
-              Entrar em contato
+              {t.hero.contact}
             </Button>
           </motion.div>
         </motion.div>
@@ -158,7 +159,7 @@ export function Hero() {
               })}
             </ol>
             <p className="mt-3 min-h-[2.75rem] max-w-md text-[0.8125rem] leading-snug text-text-secondary" aria-live="polite">
-              {focused ? focused.caption : `${SCULPTURE_SOURCE}. Passe o cursor ou toque numa camada.`}
+              {focused ? t.layerCaptions[focused.id] : `${t.hero.sculptureSource}. ${t.hero.sculptureHint}`}
             </p>
           </motion.div>
         </motion.div>

@@ -1,10 +1,9 @@
 import { ProjectFeature } from '@/components/projects/ProjectFeature'
 import { FadeIn } from '@/components/ui/Reveal'
 import { SectionMarker, SectionTitle } from '@/components/ui/SectionHeading'
-import { projects } from '@/data/projects'
+import { useProjects } from '@/i18n/content'
+import { useT } from '@/i18n/useLocale'
 import { isAutomation, pad } from '@/lib/project'
-
-const automations = projects.filter((project) => isAutomation(project) && project.showcase)
 
 /**
  * Segunda metade do portfólio: bots e robôs que tiram trabalho repetido da
@@ -12,21 +11,23 @@ const automations = projects.filter((project) => isAutomation(project) && projec
  * As imagens vêm de modos de demonstração, com dados fictícios.
  */
 export function Automations() {
+  const t = useT()
+  const projects = useProjects()
+  const automations = projects.filter((project) => isAutomation(project) && project.showcase)
   const total = automations.length
 
   return (
     <section id="automacoes" aria-labelledby="automacoes-title" className="section-y relative border-y border-border bg-bg-secondary">
       <div className="shell">
-        <SectionMarker index="02" label="Automações" aside={`${pad(total)} bots`} />
+        <SectionMarker index="02" label={t.automations.marker} aside={t.automations.count(pad(total))} />
 
         <div className="grid-editorial mt-12 gap-y-8 sm:mt-16">
           <div id="automacoes-title" className="col-span-4 md:col-span-8 lg:col-span-8">
-            <SectionTitle lines={['Robôs que tiram', <>o trabalho <span className="text-brand-light">repetido</span>.</>]} indent />
+            <SectionTitle lines={[t.automations.titleLine0, <>{t.automations.titleLine1Before}<span className="text-brand-light">{t.automations.titleLine1Accent}</span>{t.automations.titleLine1After}</>]} indent />
           </div>
           <FadeIn delay={0.15} className="col-span-4 self-end md:col-span-6 lg:col-span-4 lg:pb-3">
             <p className="text-base leading-relaxed text-text-secondary sm:text-lg">
-              Bots de WhatsApp e robôs de leitura em uso ou em teste com equipes de verdade. As telas são de
-              demonstração, com dados fictícios: nada de cliente aparece aqui.
+              {t.automations.intro}
             </p>
           </FadeIn>
         </div>

@@ -3,7 +3,9 @@ import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { FadeIn } from '@/components/ui/Reveal'
 import { Picture } from '@/components/ui/Picture'
+import { useLocalePath, useT } from '@/i18n/useLocale'
 import { hasFinePointer, prefersReducedMotion } from '@/lib/motion'
+import { projectMeta } from '@/lib/project'
 import type { Project } from '@/types/project'
 import { cn, imageBase } from '@/lib/utils'
 
@@ -26,6 +28,8 @@ function lerp(from: number, to: number, amount: number) {
  * prévia que acompanha o cursor; no toque, cada linha traz a miniatura.
  */
 export function ProjectIndex({ projects, offset }: ProjectIndexProps) {
+  const t = useT()
+  const localePath = useLocalePath()
   const listRef = useRef<HTMLOListElement>(null)
   const previewRef = useRef<HTMLDivElement>(null)
   const [hovered, setHovered] = useState<number | null>(null)
@@ -67,7 +71,7 @@ export function ProjectIndex({ projects, offset }: ProjectIndexProps) {
         {projects.map((project, index) => (
           <FadeIn as="li" key={project.id} delay={index * 0.05} y={8}>
             <Link
-              to={`/projetos/${project.slug}`}
+              to={localePath(`/projetos/${project.slug}`)}
               onPointerEnter={() => setHovered(index)}
               onFocus={() => setHovered(index)}
               onBlur={() => setHovered(null)}
@@ -98,12 +102,12 @@ export function ProjectIndex({ projects, offset }: ProjectIndexProps) {
                   {project.title}
                 </span>
                 <span className="mt-0.5 block truncate text-xs text-text-secondary sm:hidden">
-                  {[project.category, project.kindLabel].filter(Boolean).join(' · ')}
+                  {projectMeta(project, t)}
                 </span>
               </span>
 
               <span className="hidden truncate text-sm text-text-secondary sm:block">
-                {[project.category, project.kindLabel].filter(Boolean).join(' · ')}
+                {projectMeta(project, t)}
               </span>
               <span className="hidden truncate font-mono text-xs text-text-secondary sm:block">
                 {project.tech.slice(0, 3).join(' · ')}
